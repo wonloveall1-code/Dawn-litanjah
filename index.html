@@ -163,17 +163,22 @@ function stop(){
   toast('تم الحفظ في المحفوظات.');
 }
 
+let wd=null;
 async function nativeRecog(){
   try{
     const pm=await NP.requestPermissions();
     if(pm&&pm.speechRecognition&&pm.speechRecognition!=='granted'){$('#warn').hidden=false;return}
-    let last='';
+    let last='',active=false,lastBegin=0;
     await NP.removeAllListeners();
+    const commit=()=>{const tx=last.trim();last='';$('#interim').textContent='';if(tx)addLine(tx,false)};
+    const begin=()=>{lastBegin=Date.now();active=true;NP.start({language:$('#lang').value,maxResults:1,partialResults:true,popup:false}).catch(()=>{active=false})};
     await NP.addListener('partialResults',d=>{last=(d.matches&&d.matches[0])||'';$('#interim').textContent=last});
-    const begin=()=>{NP.start({language:$('#lang').value,maxResults:1,partialResults:true,popup:false}).catch(()=>{})};
     await NP.addListener('listeningState',d=>{
-      if(d.status==='stopped'){const tx=last.trim();last='';$('#interim').textContent='';if(tx)addLine(tx,false);if(recording)setTimeout(begin,300)}
+      if(d.status==='started')active=true;
+      if(d.status==='stopped'){active=false;lastBegin=Date.now();commit();if(recording)setTimeout(begin,60)}
     });
+    clearInterval(wd);
+    wd=setInterval(()=>{if(!recording){clearInterval(wd);return}if(!active&&Date.now()-lastBegin>1200)begin()},1000);
     $('#warn').hidden=true;begin();
   }catch(e){$('#warn').hidden=false}
 }
