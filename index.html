@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>دون لتنجح</title>
+<style>
+:root{--bg:#000;--surface:#111113;--ink:#f2f4f5;--muted:#8d98a0;--line:#27292d;--rec:#ff4d4d;--accent:#2ee6c5;--accentink:#00110d;--hl:#3a2f06;--hlink:#ffd666;--rep:#2b1752;--repink:#d9c2ff;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.7 "IBM Plex Sans Arabic",Tahoma,"Segoe UI",sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--surface);z-index:10}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;gap:12px;align-items:center}
+#title{flex:1;min-width:0;border:0;background:transparent;font-weight:700;font-size:18px;padding:6px 0}
+#clock{font-variant-numeric:tabular-nums;font-weight:500;color:var(--muted);direction:ltr}
+main{max-width:680px;margin:0 auto;padding:16px}
+.rec{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px 16px;text-align:center}
+.rbtn{position:relative;width:96px;height:96px;margin:6px auto 14px}
+#ring{position:absolute;inset:0;border-radius:50%;background:var(--rec);opacity:.18;transition:transform .08s}
+#rb{position:absolute;inset:10px;border-radius:50%;border:0;background:var(--rec);display:grid;place-items:center}
+#rb i{display:block;width:26px;height:26px;border-radius:50%;background:#fff}
+#rb.on i{border-radius:6px}
+.state{font-weight:500;margin:0 0 12px}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:9px 14px}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accentink);font-weight:700}
+select.btn{padding:9px 10px}
+.live{min-height:28px;margin:12px 0 0;color:var(--muted);font-size:15px}
+.warn{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--hl);color:var(--hlink);font-size:14px;text-align:right}
+.note{display:flex;gap:8px;margin:14px 0}
+.note input{flex:1;min-width:0;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px}
+.tabs{display:flex;border-bottom:2px solid var(--line);margin:18px 0 12px}
+.tabs button{flex:1;border:0;background:none;padding:10px 4px;font-weight:500;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-2px}
+.tabs button[aria-selected="true"]{color:var(--accent);border-color:var(--accent)}
+.line{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;margin-bottom:6px;background:var(--surface);border:1px solid var(--line)}
+.line.star{background:var(--hl);color:var(--hlink);border-color:transparent}
+.line .tm{border:0;background:none;color:var(--muted);font-size:13px;direction:ltr;padding:2px 0;min-width:44px;font-variant-numeric:tabular-nums}
+.line.star .tm{color:inherit}
+.line .tx{flex:1;overflow-wrap:anywhere}
+.line .tg{font-size:12px;opacity:.8;display:block}
+.line .st{border:0;background:none;font-size:20px;line-height:1;padding:2px;color:var(--muted)}
+.line.star .st{color:inherit}
+.line.rep{background:var(--rep);color:var(--repink);border-color:transparent}.line.rep .tm,.line.rep .st{color:inherit}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.chip{border:0;background:var(--rep);color:var(--repink);border-radius:999px;padding:4px 14px;font-size:14px}.chip[aria-pressed="true"]{outline:2px solid var(--repink)}
+#login{position:fixed;inset:0;z-index:30;background:#000;overflow:auto;padding:calc(24px + env(safe-area-inset-top,0px)) 20px calc(24px + env(safe-area-inset-bottom,0px))}.lg{max-width:420px;margin:8vh auto 0}.lg h1{font-size:28px;margin:0 0 6px}.lg p{color:var(--muted);margin:0 0 20px}.seg{display:flex;gap:8px;margin-bottom:14px}.seg button{flex:1;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px}.seg button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}.lg input{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:12px;margin-bottom:10px}.lg .err{color:var(--rec);min-height:24px;margin:0 0 8px}.lg .fine{font-size:13px;margin:14px 0 0}
+.empty{text-align:center;color:var(--muted);padding:28px 8px}
+.lib{display:flex;gap:8px;align-items:center}
+.lib .open{flex:1;text-align:right;border:0;background:none;padding:0}
+.lib small{display:block;color:var(--muted)}
+#playerWrap{margin-top:14px}
+audio{width:100%}
+#toast{position:fixed;inset-inline:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:12px 14px;border-radius:12px;text-align:center;z-index:20}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){#ring{transition:none}}
+</style>
+</head>
+<body>
+<section id="login"><div class="lg">
+<h1>دون لتنجح</h1>
+<p>سجّل دخولك لتحتفظ بمحاضراتك ونقاطك المهمة.</p>
+<div class="seg"><button id="m-phone" aria-pressed="true">رقم الهاتف</button><button id="m-mail" aria-pressed="false">البريد الإلكتروني</button></div>
+<input id="cid" type="tel" placeholder="رقم الهاتف مثل 0501234567" aria-label="رقم الهاتف أو البريد">
+<input id="uname" placeholder="اسمك (اختياري)" aria-label="الاسم">
+<p class="err" id="lerr" role="alert"></p>
+<button class="btn pri" id="go" style="width:100%;padding:12px">دخول</button>
+<p class="fine">بياناتك تُحفظ على هذا الجهاز فقط، ولا يُرسل أي رمز تحقق.</p>
+</div></section>
+<header>
+  <input id="title" placeholder="عنوان المحاضرة" aria-label="عنوان المحاضرة">
+  <span id="clock">00:00</span><button class="btn" id="out" style="padding:4px 10px">خروج</button>
+</header>
+<main>
+  <section class="rec">
+    <div class="rbtn"><div id="ring"></div><button id="rb" aria-label="بدء التسجيل"><i></i></button></div>
+    <p class="state" id="state">اضغط لبدء تسجيل المحاضرة</p>
+    <div class="row">
+      <select id="lang" class="btn" aria-label="لغة المحاضرة">
+        <option value="ar-SA">العربية</option>
+        <option value="en-US">English</option>
+      </select>
+      <button class="btn pri" id="mark">علّم آخر جملة كمهمة</button>
+    </div>
+    <p class="live" id="interim" aria-live="polite"></p>
+    <p class="warn" id="warn" hidden role="status">التحويل التلقائي للكلام إلى نص غير متاح هنا. جرّب متصفح Chrome أو Safari واسمح بالميكروفون. التسجيل الصوتي والملاحظات اليدوية تعمل كالمعتاد.</p>
+    <div id="playerWrap" hidden><audio id="player" controls></audio></div>
+  </section>
+
+  <div class="note">
+    <input id="ni" placeholder="اكتب ملاحظتك هنا" aria-label="ملاحظة جديدة">
+    <button class="btn pri" id="na">أضف</button>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-all" aria-selected="true">النص الكامل</button>
+    <button role="tab" id="t-star" aria-selected="false">النقاط المهمة</button>
+    <button role="tab" id="t-rep" aria-selected="false">المكرّر</button>
+    <button role="tab" id="t-lib" aria-selected="false">المحفوظات</button>
+  </div>
+  <div class="row" id="tools" style="justify-content:flex-start;margin-bottom:10px" hidden>
+    <button class="btn" id="copy">نسخ النقاط المهمة</button>
+  </div>
+  <div id="list"></div>
+</main>
+<div id="toast" hidden></div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+let KEY='lecture-notes-v1';
+const CAP=window.Capacitor,NP=CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()&&CAP.Plugins&&CAP.Plugins.SpeechRecognition;
+const IMPORTANT=/مهم|انتبه|انتبهوا|ركز|ركزوا|الامتحان|الاختبار|سؤال|تذكر|تذكروا|ملاحظة|لاحظ|يجب|تعريف|important|exam|remember|note|definition|key point/i;
+let lectures=[],cur=newLec(),rec=null,stream=null,chunks=[],recog=null,recording=false,t0=0,elapsed=0,timer=null,audioURL=null,ac=null,raf=null,tab='all',tt=null;
+
+function newLec(){return{id:Date.now(),title:'',date:new Date().toISOString(),lines:[]}}
+function load(){try{lectures=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){lectures=[]}}
+function persist(){
+  if(!cur.lines.length&&!cur.title)return;
+  const i=lectures.findIndex(l=>l.id===cur.id);
+  if(i<0)lectures.unshift(cur);else lectures[i]=cur;
+  try{localStorage.setItem(KEY,JSON.stringify(lectures))}catch(e){}
+}
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3500)}
+function fmt(s){s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function nowT(){return recording?(Date.now()-t0)/1000:elapsed}
+
+function addLine(text,manual){
+  const l={t:nowT(),text:text,star:!!manual||IMPORTANT.test(text),auto:!manual&&IMPORTANT.test(text),note:!!manual};
+  cur.lines.push(l);markRep();persist();render();
+  const el=$('#list').lastElementChild;if(el&&tab!=='lib')el.scrollIntoView({block:'nearest'});
+}
+
+async function start(){
+  try{if(!NP)stream=await navigator.mediaDevices.getUserMedia({audio:true})}
+  catch(e){toast('تعذّر الوصول إلى الميكروفون. اسمح به من إعدادات المتصفح ثم أعد المحاولة.');return}
+  if(cur.lines.length||elapsed>0){cur=newLec();elapsed=0;$('#title').value=''}
+  chunks=[];$('#playerWrap').hidden=true;
+  if(!NP)try{
+    rec=new MediaRecorder(stream);
+    rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+    rec.onstop=()=>{
+      const b=new Blob(chunks,{type:rec.mimeType||'audio/webm'});
+      if(audioURL)URL.revokeObjectURL(audioURL);
+      audioURL=URL.createObjectURL(b);$('#player').src=audioURL;$('#playerWrap').hidden=false;
+    };
+    rec.start(1000);
+  }catch(e){rec=null;toast('التسجيل الصوتي غير مدعوم في هذا المتصفح، لكن النص والملاحظات تعمل.')}
+  if(!NP)meter();startRecog();
+  recording=true;t0=Date.now();timer=setInterval(()=>{$('#clock').textContent=fmt(nowT())},250);
+  ui();render();
+}
+
+function stop(){
+  recording=false;elapsed=(Date.now()-t0)/1000;clearInterval(timer);
+  try{recog&&(recog.onend=null,recog.stop())}catch(e){}
+  try{NP&&NP.stop()}catch(e){}
+  try{rec&&rec.state!=='inactive'&&rec.stop()}catch(e){}
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  cancelAnimationFrame(raf);try{ac&&ac.close()}catch(e){}
+  $('#ring').style.transform='none';$('#interim').textContent='';
+  $('#clock').textContent=fmt(elapsed);persist();ui();render();
+  toast('تم الحفظ في المحفوظات.');
+}
+
+async function nativeRecog(){
+  try{
+    const pm=await NP.requestPermissions();
+    if(pm&&pm.speechRecognition&&pm.speechRecognition!=='granted'){$('#warn').hidden=false;return}
+    let last='';
+    await NP.removeAllListeners();
+    await NP.addListener('partialResults',d=>{last=(d.matches&&d.matches[0])||'';$('#interim').textContent=last});
+    const begin=()=>{NP.start({language:$('#lang').value,maxResults:1,partialResults:true,popup:false}).catch(()=>{})};
+    await NP.addListener('listeningState',d=>{
+      if(d.status==='stopped'){const tx=last.trim();last='';$('#interim').textContent='';if(tx)addLine(tx,false);if(recording)setTimeout(begin,300)}
+    });
+    $('#warn').hidden=true;begin();
+  }catch(e){$('#warn').hidden=false}
+}
+function startRecog(){
+  if(NP){nativeRecog();return}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){$('#warn').hidden=false;return}
+  $('#warn').hidden=true;
+  recog=new SR();recog.lang=$('#lang').value;recog.continuous=true;recog.interimResults=true;
+  recog.onresult=e=>{
+    let interim='';
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      const r=e.results[i],tx=r[0].transcript.trim();
+      if(r.isFinal){if(tx)addLine(tx,false)}else interim+=tx+' ';
+    }
+    $('#interim').textContent=interim;
+  };
+  recog.onend=()=>{if(recording){try{recog.start()}catch(e){}}};
+  recog.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='language-not-supported'){recog.onend=null;$('#warn').hidden=false}};
+  try{recog.start()}catch(e){}
+}
+
+function meter(){
+  try{
+    ac=new (window.AudioContext||window.webkitAudioContext)();
+    const an=ac.createAnalyser();an.fftSize=256;ac.createMediaStreamSource(stream).connect(an);
+    const d=new Uint8Array(an.frequencyBinCount);
+    (function loop(){an.getByteTimeDomainData(d);let m=0;for(let i=0;i<d.length;i++)m=Math.max(m,Math.abs(d[i]-128));
+      $('#ring').style.transform='scale('+(1+m/80)+')';raf=requestAnimationFrame(loop)})();
+  }catch(e){}
+}
+
+function ui(){
+  const b=$('#rb');b.classList.toggle('on',recording);
+  b.setAttribute('aria-label',recording?'إيقاف التسجيل':'بدء التسجيل');
+  $('#state').textContent=recording?'جارٍ التسجيل… اضغط للإيقاف':(cur.lines.length?'انتهى التسجيل. اضغط لبدء محاضرة جديدة':'اضغط لبدء تسجيل المحاضرة');
+}
+
+function setTab(t){
+  tab=t;
+  ['all','star','rep','lib'].forEach(k=>$('#t-'+k).setAttribute('aria-selected',String(k===t)));
+  $('#tools').hidden=t!=='star';render();
+}
+
+function render(){
+  const box=$('#list');box.textContent='';
+  if(tab==='lib'){
+    if(!lectures.length){box.append(empty('لا توجد محاضرات محفوظة بعد. ابدأ التسجيل وستُحفظ هنا تلقائيًا.'));return}
+    lectures.forEach(l=>{
+      const d=document.createElement('div');d.className='line lib';
+      const o=document.createElement('button');o.className='open';
+      const n=l.lines.filter(x=>x.star).length;
+      const h=document.createElement('b');h.textContent=l.title||'محاضرة بدون عنوان';
+      const s=document.createElement('small');s.textContent=new Date(l.date).toLocaleString('ar')+' — '+n+' نقطة مهمة';
+      o.append(h,s);o.onclick=()=>{if(recording){toast('أوقف التسجيل أولًا.');return}cur=l;elapsed=0;$('#title').value=l.title;$('#playerWrap').hidden=true;audioURL=null;ui();setTab('all')};
+      const x=document.createElement('button');x.className='btn';x.textContent='حذف';
+      x.onclick=()=>{lectures=lectures.filter(y=>y.id!==l.id);try{localStorage.setItem(KEY,JSON.stringify(lectures))}catch(e){}render()};
+      d.append(o,x);box.append(d);
+    });
+    return;
+  }
+  let items=cur.lines.filter(l=>tab==='all'||(tab==='star'&&l.star)||(tab==='rep'&&l.rep));
+  if(tab==='rep'){const a=analyze(cur.lines);if(a.terms.length){const c=document.createElement('div');c.className='chips';a.terms.slice(0,12).forEach(o=>{const b=document.createElement('button');b.className='chip';b.textContent=o.w+' ×'+o.n;b.setAttribute('aria-pressed',String(fterm===o.w));b.onclick=()=>{fterm=fterm===o.w?'':o.w;render()};c.append(b)});box.append(c)}if(fterm)items=cur.lines.filter(l=>norm(l.text).includes(fterm))}
+  if(!items.length){box.append(empty(tab==='all'?'سيظهر هنا كلام الدكتور أثناء التسجيل.':tab==='rep'?'لم يكرّر الدكتور شيئًا بعد. ستظهر هنا الجمل والمصطلحات التي يعيدها أكثر من مرة.':'لا توجد نقاط مهمة بعد. تُعلَّم الجمل التي فيها كلمات مثل «مهم» و«الامتحان» تلقائيًا، ويمكنك تعليم أي جملة بالنجمة.'));return}
+  items.forEach(l=>{
+    const d=document.createElement('div');d.className='line'+(l.rep?' rep':l.star?' star':'');
+    const tm=document.createElement('button');tm.className='tm';tm.textContent=fmt(l.t);
+    tm.title='الانتقال إلى هذه اللحظة';
+    tm.onclick=()=>{const p=$('#player');if(audioURL&&p.src){p.currentTime=l.t;p.play()}else toast('الصوت متاح فقط بعد التسجيل في هذه الجلسة.')};
+    const tx=document.createElement('span');tx.className='tx';tx.textContent=l.text;
+    if(l.note||l.auto||l.rep){const g=document.createElement('span');g.className='tg';g.textContent=l.rep?'كرّرها الدكتور ×'+l.rep:l.note?'ملاحظتي':'علّمتها تلقائيًا';tx.prepend(g)}
+    const st=document.createElement('button');st.className='st';st.textContent=l.star?'★':'☆';
+    st.setAttribute('aria-label',l.star?'إزالة التعليم':'تعليم كمهمة');
+    st.onclick=()=>{l.star=!l.star;persist();render()};
+    d.append(tm,tx,st);box.append(d);
+  });
+}
+function empty(t){const p=document.createElement('p');p.className='empty';p.textContent=t;return p}
+
+let fterm='';
+function norm(s){return s.toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')}
+const STOP=new Set('هذا هذه ذلك التي الذي الذين على الى إلى من في عن مع ان أن إن كان كانت يكون هو هي هم نحن انا انت ما لا لم لن قد كل بعد قبل ثم او أو لكن حتى عند هناك هنا اذا إذا اي أي ايضا أيضا جدا فقط the and for that this with are was were have has from but not you your they them their will can all any one its our out about into than then also more when what which who how'.split(' ').map(norm));
+function toks(s){return norm(s).split(/[^\p{L}\p{N}]+/u).filter(w=>w.length>2&&!STOP.has(w)).map(w=>w.length>4?w.replace(/^ال/,''):w)}
+function analyze(lines){
+  const uni={},bi={},T=lines.map(l=>toks(l.text));
+  T.forEach(t=>{const u=new Set(t),b=new Set();for(let i=0;i<t.length-1;i++)b.add(t[i]+' '+t[i+1]);u.forEach(w=>uni[w]=(uni[w]||0)+1);b.forEach(w=>bi[w]=(bi[w]||0)+1)});
+  const terms=[];
+  Object.keys(bi).forEach(w=>{if(bi[w]>=2)terms.push({w:w,n:bi[w]})});
+  Object.keys(uni).forEach(w=>{if(uni[w]>=3&&!terms.some(o=>o.w.includes(w)))terms.push({w:w,n:uni[w]})});
+  terms.sort((a,b)=>b.n-a.n);
+  const rep=lines.map(()=>0);
+  T.forEach((t,i)=>{
+    if(t.length<3)return;
+    const A=new Set(t);
+    for(let j=0;j<i;j++){const B=new Set(T[j]);if(B.size<3)continue;let k=0;B.forEach(w=>{if(A.has(w))k++});if(k/(A.size+B.size-k)>=0.5){rep[i]++;rep[j]++}}
+    for(let q=0;q<t.length-1;q++){const n=bi[t[q]+' '+t[q+1]];if(n>=2)rep[i]=Math.max(rep[i],n-1)}
+  });
+  return{terms:terms,rep:rep}
+}
+function markRep(){
+  const a=analyze(cur.lines),last=cur.lines.length-1;
+  cur.lines.forEach((l,i)=>{
+    if(a.rep[i]>0){const was=l.rep;l.rep=a.rep[i]+1;if(!was){l.star=true;if(i===last)toast('الدكتور كرّر هذه النقطة. تم تعليمها كمهمة.')}}
+    else if(l.rep)l.rep=0;
+  });
+}
+function copyText(){
+  const txt=(cur.title?cur.title+'\n\n':'')+cur.lines.filter(l=>l.star).map(l=>'• ['+fmt(l.t)+'] '+l.text).join('\n');
+  if(!cur.lines.some(l=>l.star)){toast('لا توجد نقاط مهمة لنسخها.');return}
+  const fb=()=>{const a=document.createElement('textarea');a.value=txt;document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();toast(ok?'تم النسخ.':'تعذّر النسخ.')};
+  try{navigator.clipboard.writeText(txt).then(()=>toast('تم النسخ.'),fb)}catch(e){fb()}
+}
+
+$('#rb').onclick=()=>recording?stop():start();
+$('#mark').onclick=()=>{
+  const l=cur.lines[cur.lines.length-1];
+  if(!l){toast('لا توجد جملة لتعليمها بعد.');return}
+  l.star=true;persist();render();toast('تم تعليم آخر جملة كمهمة.');
+};
+function addNote(){const v=$('#ni').value.trim();if(!v)return;addLine(v,true);$('#ni').value='';if(tab==='lib')setTab('all')}
+$('#na').onclick=addNote;
+$('#ni').onkeydown=e=>{if(e.key==='Enter')addNote()};
+$('#title').oninput=e=>{cur.title=e.target.value;persist()};
+$('#t-all').onclick=()=>setTab('all');
+$('#t-star').onclick=()=>setTab('star');
+$('#t-rep').onclick=()=>setTab('rep');
+$('#t-lib').onclick=()=>setTab('lib');
+$('#copy').onclick=copyText;
+let mode='phone';
+function setMode(m){mode=m;$('#m-phone').setAttribute('aria-pressed',String(m==='phone'));$('#m-mail').setAttribute('aria-pressed',String(m==='mail'));const i=$('#cid');i.type=m==='phone'?'tel':'email';i.placeholder=m==='phone'?'رقم الهاتف مثل 0501234567':'البريد الإلكتروني';i.value='';$('#lerr').textContent=''}
+function enter(u){KEY='lecture-notes-v2:'+u.id;cur=newLec();elapsed=0;$('#title').value='';$('#clock').textContent='00:00';load();$('#login').hidden=true;ui();setTab('all')}
+$('#m-phone').onclick=()=>setMode('phone');
+$('#m-mail').onclick=()=>setMode('mail');
+$('#go').onclick=()=>{
+  const v=$('#cid').value.trim(),n=$('#uname').value.trim();
+  const ok=mode==='phone'?/^\+?[0-9\s-]{8,15}$/.test(v):/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+  if(!ok){$('#lerr').textContent=mode==='phone'?'أدخل رقم هاتف صحيحًا من 8 إلى 15 رقمًا.':'أدخل بريدًا إلكترونيًا صحيحًا.';return}
+  const u={id:mode==='phone'?v.replace(/[^0-9+]/g,''):v.toLowerCase(),name:n,mode:mode};
+  try{localStorage.setItem('lecture-user',JSON.stringify(u))}catch(e){}
+  enter(u);
+};
+$('#out').onclick=()=>{if(recording)stop();try{localStorage.removeItem('lecture-user')}catch(e){}lectures=[];cur=newLec();$('#login').hidden=false;$('#cid').value='';render()};
+let su=null;try{su=JSON.parse(localStorage.getItem('lecture-user')||'null')}catch(e){}
+if(su&&su.id)enter(su);else render();
+})();
+</script>
+</body>
+</html>
